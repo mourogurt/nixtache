@@ -14,6 +14,12 @@ The persistent Nix upper is currently shared by both A/B slots and is wiped or r
 - Migrate an existing shared persistent upper into the currently active slot's metaslot without discarding it, and initialize the other slot according to the configured policy on its next update.
 - Add end-to-end coverage for failed boot health, automatic and manual rollback, interrupted preparation, slot reuse, lower-dependent upper closures, and both the single-overlay and host-to-runner cascade topologies.
 
+## Product documentation
+
+- Product spec: `none`
+- Changelog: `changed`
+- Proposed outcome: Persistent overlay state is preserved per A/B slot across updates and rollback without mutating the active slot's upper.
+
 ## Capabilities
 
 ### New Capabilities

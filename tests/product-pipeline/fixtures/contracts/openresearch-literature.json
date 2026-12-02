@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "query": "contract literature",
+  "results": [
+    {
+      "source_id": "doi:10.1000/example",
+      "title": "Contract literature",
+      "url": "https://example.test/article",
+      "evidence": "An abstract requiring human review."
+    }
+  ],
+  "paper": {
+    "source_id": "doi:10.1000/example",
+    "sections": [
+      {"heading": "Abstract", "text": "Reviewed fixture evidence."}
+    ]
+  }
+}

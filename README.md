@@ -43,14 +43,20 @@ Composite actions: `ssh-setup`, `lfs-fetch`, `sandbox-probe`,
 
 - `lib.mkDocs` — consumer docs helper (per-machine option references +
   devShell listings): [`doc/user_guide/docs-generation.md`](doc/user_guide/docs-generation.md).
+- `packages.<system>.product-pipeline` — repository-neutral lifecycle routing,
+  validation, execution synchronization and derived product views:
+  [`doc/user_guide/product-lifecycle.md`](doc/user_guide/product-lifecycle.md).
+- `packages.<system>.productspec-parser` — pinned ProductSpec `0.1` parser,
+  validator and read-only viewer; `devShells.<system>.default` supplies it with
+  `product-pipeline`, OpenResearch, Beads, Spec Kit `assess` and OpenSpec.
 - `packages.<system>.optionsMarkdown` / `.optionsJSON` / `.optionsHTML`
   (`.default` = `optionsMarkdown`) — this flake's own option reference,
   generated from all nixtache modules via `nixosOptionsDoc`. CI builds Markdown
   and JSON into the `nixtache-options` artifact; HTML is a separate package.
-- `checks.<system>` — pure-eval test suites (`runner`, `deploy-target`,
+- `checks.<system>` — build-cheap test suites (`runner`, `deploy-target`,
   `ab-image`, `ab-contract`, `overlay-nix`, `mkDocs`, `ab-existing`,
-  `auto-update`, `ab-deploy-drift`, `ci-workflow-drift`); built by every
-  `nix flake check`.
+  `auto-update`, `ab-deploy-drift`, `ci-workflow-drift`, `product-pipeline`);
+  built by every `nix flake check`.
 - `vmTests.x86_64-linux` — KVM-only VM suites; **not** run by
   `nix flake check` — they run in CI via
   [`vmtests.yml`](.forgejo/workflows/vmtests.yml) on a KVM-capable runner.
@@ -62,9 +68,9 @@ Composite actions: `ssh-setup`, `lfs-fetch`, `sandbox-probe`,
 
 | Layer | Audience | Content |
 |---|---|---|
-| [`ROADMAP.md`](ROADMAP.md) | everyone | planned directions, dependency order and research gates — not current feature guarantees |
-| [`doc/user_guide/`](doc/user_guide/) | consumers | quickstart, deploy, OTA (A/B updates), overlay-nix, auto-update, docs generation — linking maintained capability specs where they exist |
-| [`doc/technical_details/`](doc/technical_details/) | contributors | architecture, module→CI wiring, sandboxing, workflow mechanics, resources, binary-cache availability, lower-store-db, testing |
+| [`doc/user_guide/product-lifecycle.md`](doc/user_guide/product-lifecycle.md) | contributors | discovery, intent, engineering, execution and delivery boundaries; derived product views |
+| [`doc/user_guide/`](doc/user_guide/) | consumers and contributors | quickstart, deploy, OTA (A/B updates), overlay-nix, auto-update, docs generation and product lifecycle — linking maintained capability specs where they exist |
+| [`doc/technical_details/`](doc/technical_details/) | contributors | architecture, module→CI wiring, sandboxing, workflow mechanics, resources, binary-cache availability, lower-store-db, product-pipeline operations and testing |
 | [`doc/GLOSSARY.md`](doc/GLOSSARY.md) | everyone | the canonical domain vocabulary (terms, not facts) |
 | [`openspec/specs/`](openspec/specs/) | everyone (requirements) | the canonical, maintained capability corpus |
 | [`doc/archive/`](doc/archive/) | archaeologists | frozen legacy spec corpus + drafts (superseded / unimplemented), with a freeze note |

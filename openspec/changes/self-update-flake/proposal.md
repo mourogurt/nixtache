@@ -38,6 +38,12 @@ cannot establish that an updated lock is safe to push.
 - Add workflow contract coverage and update the maintained workflow and self-CI
   documentation. Existing consumer wrappers must continue to work unchanged.
 
+## Product documentation
+
+- Product spec: `none`
+- Changelog: `added`
+- Proposed outcome: Nixtache can schedule and manually run signed flake self-updates with appropriate validation, LFS transport selection and KVM-gated VM testing.
+
 ## Capabilities
 
 ### New Capabilities

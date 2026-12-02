@@ -11,6 +11,12 @@ The reusable `docs.yml` workflow builds the caller's flake without configuring t
 - Add pure-eval regression coverage that pins the docs workflow's private-input credential setup, host derivation, and ordering before `generate-docs`.
 - Update the workflow and documentation-generation guides to describe private-input fetching for documentation builds.
 
+## Product documentation
+
+- Product spec: `none`
+- Changelog: `fixed`
+- Proposed outcome: Documentation builds can fetch locked private flake inputs with configured SSH credentials, while public-only builds continue without them.
+
 ## Capabilities
 
 ### New Capabilities

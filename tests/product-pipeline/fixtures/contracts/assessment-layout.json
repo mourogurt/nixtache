@@ -1,0 +1,14 @@
+{
+  "assessment": {
+    "root": ".specify/assessments/contract-topic",
+    "required": ["intake.md", "decision.md"],
+    "optional": ["research.md", "problem.md", "concept.md"],
+    "verdicts": ["open", "needs-clarification", "go", "kill"],
+    "handoff_fields": ["Handoff", "Handoff confirmation", "Assessment hash"]
+  },
+  "productspec": {
+    "path": "product-specs/contract-topic.product-spec.md",
+    "decision_trace": "product-specs/contract-topic.trace.md",
+    "agent_run": "product-specs/contract-topic.run.md"
+  }
+}

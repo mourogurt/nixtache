@@ -7,6 +7,35 @@ that own them, not here.
 
 ## Language
 
+### Product lifecycle
+
+**Assessment**:
+The Spec Kit discovery record for an idea, reviewed evidence and verdict. After
+a successful handoff it remains historical discovery evidence rather than
+current product intent.
+_Avoid_: product spec, engineering plan
+
+**ProductSpec**:
+The versioned, committed statement of current product intent and acceptance
+criteria. OpenSpec changes pin a specific revision instead of copying it.
+_Avoid_: assessment, implementation plan
+
+**Direct change**:
+An OpenSpec change that declares no ProductSpec mapping. Direct delivery and
+the choice of manual or Beads execution are independent decisions.
+_Avoid_: unplanned bead, roadmap item
+
+**Execution projection**:
+The optional Beads representation of canonical OpenSpec tasks. It coordinates
+readiness, claims and work logs; it does not own task wording or synchronized
+completion evidence.
+_Avoid_: engineering backlog, task definition
+
+**Delivered outcome**:
+The confirmed actual result recorded with evidence when a change is archived,
+distinct from the outcome originally proposed.
+_Avoid_: proposed outcome, success metric
+
 ### Deploy pipeline
 
 **Deploy map**:

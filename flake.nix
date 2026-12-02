@@ -1,12 +1,16 @@
 {
   description = "Reusable NixOS CI/CD modules: Forgejo Actions runner, binary cache, docs helpers.";
 
-  # Only used to build `checks.*` (module tests), `packages.*optionsMarkdown`
-  # (this flake's own option docs) and `lib.mkDocs`. Module consumers bring
-  # their own nixpkgs; this input does not leak into the module contract.
+  # Used for this flake's checks, generated option docs, lifecycle packages and
+  # devShell. Module consumers bring their own nixpkgs; this input does not
+  # leak into the module contract.
   inputs.nixpkgs.url = "github:nixos/nixpkgs/master";
+  inputs.llm-agents = {
+    url = "github:numtide/llm-agents.nix/557a17f7b72887c309f03487a8085bbf349127ba";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
-  outputs = { self, nixpkgs, ... }:
+  outputs = { self, nixpkgs, llm-agents, ... }:
     let
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" ];
@@ -86,6 +90,15 @@
         # first build step; vmtests.yml applies the SANDBOX_OK flag) — fast,
         # no KVM.
         ci-workflow-drift = import ./tests/ci-workflow-drift.nix { inherit nixpkgs system; };
+        product-pipeline = import ./tests/product-pipeline.nix {
+          inherit nixpkgs system;
+          productPipeline = self.packages.${system}.product-pipeline;
+          productspec = self.packages.${system}.productspec-parser;
+          openresearch = llm-agents.packages.${system}.openresearch;
+          beads = llm-agents.packages.${system}.beads;
+          specKit = llm-agents.packages.${system}.spec-kit;
+          openspec = llm-agents.packages.${system}.openspec;
+        };
       });
 
       # ── KVM-only VM suites (runNixOSTest / QEMU). NOT part of `checks`:
@@ -223,6 +236,12 @@
       packages = forAllSystems (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+          productspecSource = pkgs.fetchFromGitHub {
+            owner = "gokulrajaram";
+            repo = "ProductSpec";
+            rev = "97b90b6288bbcd159bbec0f75fac9bf8212d2dc8";
+            hash = "sha256-CYABRCd9hzUtL/4EYpy+9jsJ5zAV3X3tJ1+QPpato6A=";
+          };
           fullEval = nixpkgs.lib.nixosSystem {
             inherit system;
             modules = [
@@ -269,7 +288,42 @@
           optionsMarkdown = ownDocs.optionsCommonMark;
           optionsJSON = flatOptionsJSON;
           optionsHTML = optionsHtml;
+          product-pipeline = pkgs.callPackage ./pkgs/product-pipeline.nix { };
+          productspec-parser = pkgs.callPackage ./pkgs/productspec-parser.nix { };
+          productspec-skills = productspecSource;
           default = self.packages.${system}.optionsMarkdown;
+        });
+
+      devShells = forAllSystems (system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          lifecycleTools = llm-agents.packages.${system};
+        in
+        {
+          default = pkgs.mkShell {
+            packages = [
+              lifecycleTools.openresearch
+              lifecycleTools.beads
+              lifecycleTools.spec-kit
+              lifecycleTools.openspec
+              self.packages.${system}.product-pipeline
+              self.packages.${system}.productspec-parser
+              pkgs.nodejs
+              pkgs.python3
+            ];
+            PRODUCT_PIPELINE_TOOLCHAIN = builtins.toJSON {
+              orx = "0.2.27";
+              bd = "1.3.4";
+              specify = "1.4.5";
+              openspec = "2.2.0";
+              product-pipeline = "0.1.0";
+            };
+            PRODUCT_PIPELINE_SKILL_SOURCES = builtins.toJSON {
+              openresearch = "${lifecycleTools.openresearch.src}/agent-skills";
+              spec-kit = "${lifecycleTools.spec-kit.src}/extensions/assess";
+              productspec = "${self.packages.${system}.productspec-skills}/skills";
+            };
+          };
         });
     };
 }

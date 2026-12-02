@@ -1,0 +1,11 @@
+{
+  "change": "contract-change",
+  "instruction": "apply",
+  "artifacts": [
+    {"id": "proposal", "path": "openspec/changes/contract-change/proposal.md", "outputPath": null},
+    {"id": "tasks", "path": "openspec/changes/contract-change/tasks.md", "outputPath": null}
+  ],
+  "context": {
+    "changePath": "openspec/changes/contract-change"
+  }
+}

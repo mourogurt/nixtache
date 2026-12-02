@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "data": [
+    {
+      "id": "execution-1",
+      "issue_type": "task",
+      "title": "contract-change/1.1: Implement task",
+      "status": "open",
+      "spec_id": "openspec/changes/contract-change/tasks.md#task-1.1",
+      "metadata": {
+        "product_pipeline.schema": "1",
+        "product_pipeline.change": "contract-change",
+        "product_pipeline.task": "1.1",
+        "product_pipeline.identity": "contract-change/1.1",
+        "product_pipeline.task_sha256": "0123456789abcdef",
+        "product_pipeline.product_spec": "none",
+        "product_pipeline.product_spec_revision": "0"
+      },
+      "dependencies": [
+        {"id": "execution-0", "type": "blocks"}
+      ],
+      "evidence": ["commit:abcdef1"]
+    }
+  ],
+  "dependency": {
+    "child": "execution-1",
+    "parent": "execution-0",
+    "type": "blocks"
+  },
+  "claim": {
+    "id": "execution-1",
+    "assignee": "worker-one",
+    "status": "in_progress"
+  },
+  "source_bug": {
+    "id": "bug-1",
+    "issue_type": "bug",
+    "status": "closed",
+    "close_reason": "moved to openspec:contract-change"
+  }
+}

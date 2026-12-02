@@ -1,0 +1,13 @@
+{
+  "change": "contract-change",
+  "schema": "spec-driven",
+  "status": {
+    "schemaName": "spec-driven",
+    "artifacts": [
+      {"id": "proposal", "status": "done", "path": "openspec/changes/contract-change/proposal.md"},
+      {"id": "specs", "status": "done", "path": "openspec/changes/contract-change/specs"},
+      {"id": "tasks", "status": "ready", "path": "openspec/changes/contract-change/tasks.md"}
+    ],
+    "isComplete": false
+  }
+}

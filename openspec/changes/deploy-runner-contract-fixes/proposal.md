@@ -29,6 +29,12 @@ and the reliability of routine CI, independently of the A/B migration work.
   option shapes or the A/B/overlay scope owned by `server-ab-migration-prep`
   and `wipe-on-cutover`.
 
+## Product documentation
+
+- Product spec: `none`
+- Changelog: `fixed`
+- Proposed outcome: Deploy gates reject shell suffixes, manual deploy-user validation is effective, sandbox probes reflect the current run, slow cache fills remain coalesced, and CI preserves artifacts and all obtainable suite reports after failures.
+
 ## Capabilities
 
 ### New Capabilities

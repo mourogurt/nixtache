@@ -1,0 +1,15 @@
+{
+  "valid": true,
+  "errors": [],
+  "path": "product-specs/contract.product-spec.md",
+  "read": {
+    "spec_format_version": "0.1",
+    "artifact_type": "prd",
+    "spec_revision": 3,
+    "title": "Contract fixture"
+  },
+  "acceptance": [
+    {"id": "AC1", "text": "The behavior is observable.", "in_scope": true},
+    {"id": "AC2", "text": "The second behavior is observable.", "in_scope": true}
+  ]
+}

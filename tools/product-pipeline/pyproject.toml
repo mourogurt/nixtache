@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["product_pipeline*"]
+
+[project]
+name = "product-pipeline"
+version = "0.1.0"
+description = "Repository-neutral discovery, intent, OpenSpec and Beads lifecycle orchestration"
+requires-python = ">=3.11"
+
+[project.scripts]
+product-pipeline = "product_pipeline.cli:main"

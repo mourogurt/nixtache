@@ -82,6 +82,31 @@ else links to it. README = overview/map; user_guide = functional;
 technical_details = internals; openspec specs = canonical requirements;
 doc/archive = frozen history.
 
+### Lifecycle metadata and execution
+
+Every proposal declares `Product spec` (a repository-relative ProductSpec path
+or `none`) and an independent `Changelog` class. Mapped proposals also pin
+`Product spec revision` and declare `Delivery effect: advances` or `completes`;
+an unmapped user-facing proposal states `Proposed outcome`. Preserve `Source
+bead` and durable `Reproduction` context for accepted defect handoffs. Humans
+and agents can use `product-pipeline route <topic-or-change>` to find the same
+next native operation; no agent runtime is mandatory.
+
+`tasks.md` owns stable dotted task IDs, wording and correctness dependencies.
+Declare dependencies with `depends on: 1.1, 1.2`; checklist order alone implies
+none. The manual lane edits task checkboxes directly. Beads execution is opt-in
+per change through `product-pipeline sync-execution <change>`: agents use `bd
+ready` and `bd update <id> --claim`, close beads with durable evidence, and
+update both `tasks.md` and managed `execution.md` only through synchronization.
+Never install generic Beads task-management profiles or create a second task
+backlog.
+
+Before archive, run `product-pipeline verify-delivery <change>` and record the
+confirmed outcome and evidence; afterwards run `product-pipeline reconcile`.
+`CHANGELOG.md`, product status and JSONL exports are managed projections, not
+sources of product intent or delivery truth. Full lifecycle and recovery
+procedures: [`doc/technical_details/product-pipeline.md`](doc/technical_details/product-pipeline.md).
+
 ## Contributor rules
 
 ### Nix style
@@ -130,8 +155,8 @@ build a `nixosSystem` with specific option values, assert on `config.*`);
 `tests/mkDocs.nix` is the analogue for `lib/`. Strategy, suite inventory and
 the checks-vs-vmTests split: `doc/technical_details/testing.md`.
 
-New test files MUST be wired into `flake.nix`: pure-eval suites into
-`checks.<system>` (must stay build-cheap — `nix flake check` builds them
+New test files MUST be wired into `flake.nix`: build-cheap suites into
+`checks.<system>` (`nix flake check` builds them
 every CI run), KVM/runNixOSTest suites into `vmTests.x86_64-linux` (NOT a
 checked output; CI runs them via `vmtests.yml` on a KVM-capable runner,
 manually via `nix build .#vmTests.…`).
@@ -150,6 +175,12 @@ nix build .#optionsMarkdown && cat ./result
 
 # One pure-eval suite's report
 nix build .#checks.x86_64-linux.runner && cat ./result
+
+# Lifecycle links, task/revision drift and execution receipts (read-only)
+product-pipeline validate
+
+# Lifecycle unit/contract suite and native CLI fixture
+nix build .#checks.x86_64-linux.product-pipeline && cat ./result
 
 # KVM-only VM suites (KVM host, not run by flake check)
 nix build .#vmTests.x86_64-linux.<suite>

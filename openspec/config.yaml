@@ -16,16 +16,29 @@ context: |
   not active openspec/changes/<name>/ directories. Sync and archive revalidate
   maintained-doc links after merging specs or moving change artifacts; replace
   active-change links with canonical spec links or final archived paths.
+  Discovery, committed intent, engineering, live execution and delivered
+  outcomes have separate canonical owners. Humans and agents use the same
+  upstream workflows and product-pipeline routing; Beads never owns engineering
+  task definitions or delivered-state truth.
 
 operations:
+  apply:
+    guidance:
+      - Use the manual lane by default and edit canonical tasks.md checkboxes directly. Opt into Beads per change only with product-pipeline sync-execution <change>; do not create a second task backlog.
+      - In the Beads execution lane, select work with bd ready and bd update <id> --claim, read the canonical OpenSpec task, and close the bead with durable evidence. Update tasks.md checkboxes and managed execution.md receipts only through product-pipeline sync-execution <change>, never through direct edits.
   archive:
     guidance:
+      - Before archive, run product-pipeline verify-delivery <change>. Synchronize the execution lane first; the manual lane uses checked tasks and equivalent human-reviewed evidence. Record confirmed Delivered outcome, Archive date and Delivery evidence for user-facing delivery without inferring outcomes from proposals.
+      - After archive, run product-pipeline reconcile to rebuild the managed backlog, CHANGELOG.md and JSONL export from confirmed delivery records. Resolve reported drift explicitly and never invent historical entries.
       - Before archiving and again after moving the change, scan README.md and doc/**/*.md for links into openspec/changes/. Replace active-change links with canonical openspec/specs/ links or final archived paths, then verify that no broken maintained-doc links remain.
 
 # Per-artifact rules (applied when writing that artifact).
 rules:
   proposal:
     - Write in English.
+    - Add Product documentation metadata. Product spec is a repository-relative ProductSpec path or none. Mapped proposals also pin Product spec revision and declare Delivery effect as advances or completes.
+    - Classify every proposal with Changelog as added, changed, fixed, removed, security or none. An unmapped user-facing proposal requires Proposed outcome; archive separately confirms Delivered outcome.
+    - For an accepted Beads defect handoff, retain optional Source bead as beads:<id> together with durable Reproduction context.
   specs:
     - Write in English.
     - Specify current contracts and invariants, not implementation chronology or resolved-bug history.
@@ -34,3 +47,4 @@ rules:
   tasks:
     - Write in English.
     - Every change touching functional surfaces (modules, workflows, actions, options) must include a task to update README.md when the map/overview changes and the affected doc/user_guide/ + doc/technical_details/ documents, with links to the relevant openspec specs (openspec/specs/).
+    - "Keep stable dotted task IDs and declare correctness dependencies with an optional depends on: 1.1, 1.2 suffix. Checklist order alone does not imply a dependency; Beads execution wording never replaces canonical task wording."

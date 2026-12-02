@@ -1,0 +1,280 @@
+[
+  {
+    "name": "discovery-verdicts",
+    "description": "Open, clarification, rejected, and unhanded go assessments retain distinct routes.",
+    "assessments": {
+      "open-idea": {"verdict": "open"},
+      "clarify-idea": {"verdict": "needs-clarification"},
+      "rejected-idea": {"verdict": "kill"},
+      "accepted-idea": {"verdict": "go"}
+    },
+    "expected": {
+      "routes": {
+        "open-idea": "specify assess",
+        "clarify-idea": "specify assess",
+        "rejected-idea": "none",
+        "accepted-idea": "productspec init"
+      }
+    }
+  },
+  {
+    "name": "research-literature",
+    "description": "Reviewed OpenResearch synthesis and DOI provenance live in the assessment.",
+    "assessments": {
+      "literature-topic": {"verdict": "open", "research": "literature"}
+    },
+    "expected": {"routes": {"literature-topic": "specify assess"}}
+  },
+  {
+    "name": "research-experiment",
+    "description": "Experiment evidence uses a committed supporting file rather than a workspace path.",
+    "assessments": {
+      "experiment-topic": {
+        "verdict": "go",
+        "handoff": true,
+        "research": "experiment"
+      }
+    },
+    "specs": {"experiment-topic": {"acceptance": ["AC1"]}},
+    "extra_files": {
+      "product-specs/experiment-topic-measurements.txt": "committed benchmark measurements\n"
+    },
+    "expected": {"routes": {"experiment-topic": "openspec proposal"}}
+  },
+  {
+    "name": "post-handoff-intent",
+    "description": "A Decision Trace records later intent changes while the assessment remains frozen.",
+    "assessments": {
+      "evolving-topic": {"verdict": "go", "handoff": true, "research": "literature"}
+    },
+    "specs": {
+      "evolving-topic": {
+        "revision": 2,
+        "decision_trace": "product-specs/evolving-topic.trace.md"
+      }
+    },
+    "extra_files": {
+      "product-specs/evolving-topic.trace.md": "# Decision Trace\n\nRevision 2 records reviewed new evidence.\n"
+    },
+    "expected": {"routes": {"evolving-topic": "openspec proposal"}}
+  },
+  {
+    "name": "productspec-stale-revision",
+    "description": "An OpenSpec proposal pins revision one after ProductSpec advances to revision two.",
+    "assessments": {
+      "stale-topic": {"verdict": "go", "handoff": true}
+    },
+    "specs": {"stale-topic": {"revision": 2}},
+    "changes": {
+      "stale-change": {
+        "product_spec": "stale-topic",
+        "product_spec_revision": 1,
+        "delivery_effect": "advances",
+        "tasks": [{"id": "1.1", "description": "Review changed scope"}]
+      }
+    },
+    "expected": {
+      "diagnostics": ["stale-intent"],
+      "routes": {"stale-change": "product-pipeline validate"}
+    }
+  },
+  {
+    "name": "multiple-changes-one-intent",
+    "description": "Two independently identified changes advance one ProductSpec sequentially.",
+    "assessments": {
+      "shared-topic": {"verdict": "go", "handoff": true}
+    },
+    "specs": {"shared-topic": {"acceptance": ["AC1", "AC2"]}},
+    "changes": {
+      "shared-first": {
+        "product_spec": "shared-topic",
+        "delivery_effect": "advances",
+        "tasks": [{"id": "1.1", "description": "Deliver first slice", "checked": true}]
+      },
+      "shared-second": {
+        "product_spec": "shared-topic",
+        "delivery_effect": "completes",
+        "tasks": [{"id": "1.1", "description": "Deliver second slice"}]
+      }
+    },
+    "expected": {"routes": {"shared-topic": "openspec proposal"}}
+  },
+  {
+    "name": "direct-user-facing-fix",
+    "description": "A direct user-facing fix has no assessment and independently classifies its changelog.",
+    "changes": {
+      "direct-fix": {
+        "product_spec": "none",
+        "changelog": "fixed",
+        "proposed_outcome": "Errors retain their actionable context.",
+        "tasks": [{"id": "1.1", "description": "Preserve error context", "checked": true}],
+        "evidence": ["review:direct-fix"]
+      }
+    },
+    "expected": {"routes": {"direct-fix": "product-pipeline verify-delivery direct-fix && openspec archive direct-fix"}}
+  },
+  {
+    "name": "source-bug-openspec",
+    "description": "An accepted defect transfers durable origin and reproduction context to OpenSpec.",
+    "changes": {
+      "bug-fix": {
+        "product_spec": "none",
+        "changelog": "fixed",
+        "proposed_outcome": "The reported crash is fixed.",
+        "source_bead": "beads:bug-7",
+        "reproduction": "Run the committed reproduction with an empty configuration.",
+        "tasks": [{"id": "1.1", "description": "Fix reported crash"}]
+      }
+    },
+    "beads": [
+      {"id": "bug-7", "issue_type": "bug", "status": "open", "close_reason": ""}
+    ],
+    "expected": {"routes": {"bug-fix": "openspec instructions apply --change bug-fix --json"}}
+  },
+  {
+    "name": "source-bug-discovery",
+    "description": "A product question transfers from a Beads bug to one discovery assessment.",
+    "assessments": {
+      "bug-question": {
+        "verdict": "open",
+        "source_beads": ["beads:bug-8"],
+        "reproduction": "The attached steps demonstrate ambiguous expected behavior."
+      }
+    },
+    "beads": [
+      {"id": "bug-8", "issue_type": "bug", "status": "open", "close_reason": ""}
+    ],
+    "expected": {"routes": {"bug-question": "specify assess"}}
+  },
+  {
+    "name": "execution-dependencies",
+    "description": "Canonical tasks declare one correctness dependency and two adjacent independent tasks.",
+    "changes": {
+      "dependency-change": {
+        "product_spec": "none",
+        "tasks": [
+          {"id": "1.1", "description": "Build foundation"},
+          {"id": "1.2", "description": "Build consumer", "depends_on": ["1.1"]},
+          {"id": "1.3", "description": "Write independent documentation"}
+        ]
+      }
+    },
+    "expected": {"routes": {"dependency-change": "openspec instructions apply --change dependency-change --json"}}
+  },
+  {
+    "name": "execution-receipts",
+    "description": "Synchronized checked tasks have current hashes, bead identities, and durable evidence.",
+    "changes": {
+      "receipt-change": {
+        "product_spec": "none",
+        "changelog": "none",
+        "tasks": [
+          {"id": "1.1", "description": "Implement synchronized work", "checked": true}
+        ],
+        "receipts": [
+          {"task_id": "1.1", "bead_id": "task-1", "evidence": ["commit:abcdef1", "test:unit"]}
+        ]
+      }
+    },
+    "expected": {"routes": {"receipt-change": "product-pipeline verify-delivery receipt-change && openspec archive receipt-change"}}
+  },
+  {
+    "name": "execution-drift",
+    "description": "A canonical edit leaves a receipt pinned to the previous task hash.",
+    "changes": {
+      "drift-change": {
+        "product_spec": "none",
+        "tasks": [
+          {"id": "1.1", "description": "Edited after execution", "checked": true}
+        ],
+        "receipts": [
+          {"task_id": "1.1", "bead_id": "task-2", "task_sha256": "stale", "evidence": ["test:old"]}
+        ]
+      }
+    },
+    "expected": {"diagnostics": ["execution-stale"]}
+  },
+  {
+    "name": "synchronized-archive",
+    "description": "A completed execution-lane change carries acceptance evidence and an archive date.",
+    "assessments": {
+      "archive-topic": {"verdict": "go", "handoff": true}
+    },
+    "specs": {"archive-topic": {"acceptance": ["AC1"]}},
+    "changes": {
+      "archive-change": {
+        "product_spec": "archive-topic",
+        "delivery_effect": "completes",
+        "changelog": "added",
+        "delivered_outcome": "The confirmed capability is available.",
+        "archived": true,
+        "archive_date": "2026-01-03",
+        "tasks": [{"id": "1.1", "description": "Deliver capability", "checked": true}],
+        "receipts": [{"task_id": "1.1", "evidence": ["test:AC1", "review:archive"]}]
+      }
+    },
+    "expected": {"diagnostics": []}
+  },
+  {
+    "name": "manual-archive",
+    "description": "A human-reviewed archive needs neither an agent run nor live Beads.",
+    "assessments": {
+      "manual-topic": {"verdict": "go", "handoff": true}
+    },
+    "specs": {"manual-topic": {"acceptance": ["AC1"]}},
+    "changes": {
+      "manual-change": {
+        "product_spec": "manual-topic",
+        "delivery_effect": "completes",
+        "changelog": "added",
+        "delivered_outcome": "Manual delivery satisfies the reviewed criterion.",
+        "archived": true,
+        "archive_date": "2026-01-04",
+        "tasks": [{"id": "1.1", "description": "Manually delivered task", "checked": true}],
+        "evidence": ["test:AC1", "review:human"],
+        "success_metrics": ["Adoption remains pending after launch."]
+      }
+    },
+    "expected": {"diagnostics": []}
+  },
+  {
+    "name": "unsupported-productspec",
+    "description": "An unsupported upstream ProductSpec format is named without rewriting artifacts.",
+    "assessments": {
+      "future-topic": {"verdict": "go", "handoff": true}
+    },
+    "specs": {"future-topic": {"format_version": "99.0"}},
+    "expected": {"diagnostics": ["unsupported-productspec"]}
+  },
+  {
+    "name": "derived-export",
+    "description": "Discovery, intent, engineering, execution, and delivery records expose stable provenance.",
+    "assessments": {
+      "memory-topic": {"verdict": "go", "handoff": true, "research": "literature"}
+    },
+    "specs": {
+      "memory-topic": {
+        "acceptance": ["AC1"],
+        "decision_trace": "product-specs/memory-topic.trace.md"
+      }
+    },
+    "changes": {
+      "memory-change": {
+        "product_spec": "memory-topic",
+        "delivery_effect": "completes",
+        "changelog": "added",
+        "delivered_outcome": "A provenance-bearing capability shipped.",
+        "source_bead": "beads:bug-9",
+        "reproduction": "Committed reproduction context.",
+        "archived": true,
+        "archive_date": "2026-01-05",
+        "tasks": [{"id": "1.1", "description": "Deliver memory fixture", "checked": true}],
+        "receipts": [{"task_id": "1.1", "bead_id": "memory-1", "evidence": ["test:AC1"]}]
+      }
+    },
+    "extra_files": {
+      "product-specs/memory-topic.trace.md": "# Decision Trace\n\nConfirmed implementation drift was reviewed.\n"
+    },
+    "expected": {"diagnostics": []}
+  }
+]

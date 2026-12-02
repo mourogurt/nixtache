@@ -6,17 +6,19 @@ flake, and the rules every change must follow. Documentation requirements:
 
 ## Testing strategy
 
-`checks.<system>` contains fast eval-oriented suites. Each scenario evaluates
-a `nixosSystem` (or calls a lib helper) with specific option values and asserts
-on the resulting `config.*` attributes or on a small derivation's build
-behavior. These checks run in every `nix flake check`.
+`checks.<system>` contains fast eval-oriented and command-level suites. NixOS
+module scenarios evaluate a `nixosSystem` (or call a lib helper) with specific
+option values and assert on the resulting `config.*` attributes or on a small
+derivation's build behavior. The product-pipeline suite runs isolated Python
+unit/contract fixtures and native CLI smoke checks. These checks run in every
+`nix flake check`.
 
 `vmTests.x86_64-linux` contains the runtime layer: NixOS VM tests that boot
 machines and containers and verify behavior such as daemon startup, OTA slot
 swaps and overlay repairs. These suites require KVM and are built explicitly,
 not by `nix flake check`.
 
-### Layout — eval-oriented suites (`checks.*`)
+### Layout — build-cheap suites (`checks.*`)
 
 | File | Covers | Wired as |
 |---|---|---|
@@ -30,9 +32,12 @@ not by `nix flake check`.
 | `tests/ab-deploy-drift.nix` | the deploy action's protocol-drift skip contract (extracted action.yml text vs a fake old SSH gate) | `checks.<system>.ab-deploy-drift` |
 | `tests/ci-workflow-drift.nix` | real workflow/action contracts: sandbox ordering, private-input SSH wiring, consumer/self update profiles, online-`kvm` discovery with `test` fallback, KVM-gated full VM inventory and skip behavior, deferred LFS checkout and ordering, plus fake-endpoint LFS transport scenarios (SSH preference, HTTPS fallback, explicit endpoint preservation and redacted failure) | `checks.<system>.ci-workflow-drift` |
 | `tests/mkDocs.nix` | `lib/mkDocs.nix` — the `docStrictMode` flag × documentation-completeness matrix | `checks.<system>.mkDocs` |
+| `tests/product-pipeline.nix` | lifecycle unit and contract fixtures, execution/recovery scenarios, derived projections, integrations and pinned native CLIs in a disposable OpenSpec repository | `checks.<system>.product-pipeline` |
 
 `tests/ab-fixture.nix`, `tests/ab-anywhere-install.nix` and
 `tests/ab-ota-vm-lib.nix` are shared fixtures/helpers, not registered suites.
+`tests/product-pipeline/` contains the Python unit and contract suite discovered
+by `tests/product-pipeline.nix`; it requires no KVM, network or Dolt server.
 
 ### Layout — KVM-only VM suites (`vmTests.x86_64-linux`)
 
@@ -257,6 +262,7 @@ nix flake check --show-trace --all-systems
 # One pure-eval suite, with the printed report:
 nix build .#checks.x86_64-linux.runner && cat ./result
 nix build .#checks.x86_64-linux.mkDocs && cat ./result
+nix build .#checks.x86_64-linux.product-pipeline && cat ./result
 
 # KVM VM suites (CI runs them via vmtests.yml):
 nix build .#vmTests.x86_64-linux.ab-deploy
